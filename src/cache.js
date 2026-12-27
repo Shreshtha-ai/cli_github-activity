@@ -35,7 +35,20 @@ async function writeCacheFile(cacheData){
 
     await fs.writeFile(CACHE_FILE,JSON.stringify(cacheData,null,2),"utf-8");
 
-    }catch{
-        
+    }catch(error){
+    console.error("Error writing to cache:",error.message);  
     }
 }
+
+
+
+export async function getCacheEntry(username){
+    const cache = await readCacheFile();
+    return cache[normalizeKey(username)];
+}
+
+export async function setCacheEntry(username,data){
+    const cache = await readCacheFile();
+    
+}
+    
