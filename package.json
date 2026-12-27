@@ -1,0 +1,12 @@
+{
+  "name": "github-activity-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency CLI to inspect a GitHub user's recent public activity",
+  "type": "module",
+  "bin": {
+    "github-activity": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
