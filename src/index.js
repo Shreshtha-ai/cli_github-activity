@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+import { fetchUserEvents } from "./api.js";
 function printHelp() {
   console.log(`
 Usage:
@@ -126,7 +126,20 @@ async function main() {
       return;
     }
 
-    console.log("Parsed CLI options:", options);
+    //console.log("Parsed CLI options:", options);
+    const result = await fetchUserEvents(options.username);
+
+    console.log(`Fetched ${result.events.length} events for @${options.username}`);
+    console.log("ETag:", result.etag);
+    console.log("Rate limit:", result.rateLimit);
+
+    if (result.events.length > 0) {
+      console.log("First raw event preview:", {
+        type: result.events[0].type,
+        repo: result.events[0].repo?.name,
+        created_at: result.events[0].created_at,
+      });
+    }
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
