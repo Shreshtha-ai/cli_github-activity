@@ -44,11 +44,27 @@ async function writeCacheFile(cacheData){
 
 export async function getCacheEntry(username){
     const cache = await readCacheFile();
-    return cache[normalizeKey(username)];
+   const entry =   cache[normalizeKey(username)];
+
+   if (!entry || !Array.isArray(entry.events)) {
+    return null;
+  }
+
+  return entry;
+
+
 }
 
-export async function setCacheEntry(username,data){
+export async function saveCachedEntry(username,{etag,events}){
     const cache = await readCacheFile();
+    cache[normalizeKey(username)] = {
+    etag: etag || null,
+    events,
+    fetchedAt: Date.now(),
+  };
+  await writeCacheFile(cache);
     
 }
-    
+export function getCacheFilePath() {
+  return CACHE_FILE;
+}

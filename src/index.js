@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { fetchUserEvents } from "./api.js";
+import { getCachedEntry, saveCachedEntry } from "./cache.js";
 function printHelp() {
   console.log(`
 Usage:
