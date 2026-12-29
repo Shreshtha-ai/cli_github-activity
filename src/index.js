@@ -44,7 +44,7 @@ const EVENT_TYPE_ALIASES = {
   public: "PublicEvent",
 };
 
-function resolveEventTypes(typeArg) {
+function resolveEventTypes(typeArg) { //takes whatever raw string user passed after type and convert it into a clean array of officicla github names
   return typeArg
     .split(",")
     .map((part) => part.trim())
