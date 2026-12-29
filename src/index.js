@@ -2,6 +2,7 @@
 import { fetchUserEvents } from "./api.js";
 import { getCachedEntry, saveCachedEntry } from "./cache.js";
 import { formatActivityFeed } from "./formatter.js";
+import { formatStatsReport } from "./stats.js";
 function printHelp() {
   console.log(`
 Usage:
@@ -20,6 +21,56 @@ Examples:
   github-activity shreshtha --type push --limit 10
   github-activity octocat --group --stats
 `);
+}
+const EVENT_TYPE_ALIASES = {
+  push: "PushEvent",
+  pr: "PullRequestEvent",
+  pull: "PullRequestEvent",
+  pullrequest: "PullRequestEvent",
+  review: "PullRequestReviewEvent",
+  issue: "IssuesEvent",
+  issues: "IssuesEvent",
+  comment: "IssueCommentEvent",
+  comments: "IssueCommentEvent",
+  star: "WatchEvent",
+  stars: "WatchEvent",
+  watch: "WatchEvent",
+  fork: "ForkEvent",
+  forks: "ForkEvent",
+  create: "CreateEvent",
+  delete: "DeleteEvent",
+  release: "ReleaseEvent",
+  releases: "ReleaseEvent",
+  public: "PublicEvent",
+};
+
+function resolveEventTypes(typeArg) {
+  return typeArg
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((raw) => {
+      const lower = raw.toLowerCase();
+      return EVENT_TYPE_ALIASES[lower] || raw;
+    });
+}
+
+function filterEventsByType(events, typeArg) {
+  if (!typeArg) {
+    return { filtered: events, label: null };
+  }
+
+  const targets = resolveEventTypes(typeArg);
+  const targetSet = new Set(targets.map((t) => t.toLowerCase()));
+
+  const filtered = events.filter((event) =>
+    targetSet.has((event.type || "").toLowerCase())
+  );
+
+  return {
+    filtered,
+    label: targets.join(", "),
+  };
 }
 
 function parseArgs(argv) {
@@ -149,16 +200,30 @@ const cached = options.useCache ? await getCachedEntry(options.username) : null;
         });
       }
     }
-const output = formatActivityFeed({
-      username: options.username,
+const { filtered: filteredEvents, label: filterLabel } = filterEventsByType(
       events,
+      options.type
+    );
+
+    const output = formatActivityFeed({
+      username: options.username,
+      events: filteredEvents,
       fromCache,
       limit: options.limit,
       group: options.group,
       rateLimit: result.rateLimit,
     });
 
-    console.log(output);  } 
+    console.log(output);
+
+    if (options.stats) {
+      const statsOutput = formatStatsReport({
+        username: options.username,
+        events: filteredEvents,
+        activeFilter: filterLabel,
+      });
+      console.log(statsOutput);
+    }    } 
     catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
