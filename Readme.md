@@ -139,5 +139,11 @@ export GITHUB_TOKEN="your_token_here"
 $env:GITHUB_TOKEN="your_token_here"
 ```
 
+## Notes on Caching & GitHub Events
+
+- Cache entries are stored in `~/.github-activity-cache.json` and automatically pruned to the 25 most recently queried usernames.
+- On authenticated requests, `304 Not Modified` responses consume **0** rate-limit quota; on unauthenticated requests (`60/hr` shared per IP), GitHub still counts `304` responses toward the hourly limit.
+- GitHub's `/events` API only retains events from the last **30 days** and may lag slightly behind recent commits shown on a repository's web page.
+
 
 
