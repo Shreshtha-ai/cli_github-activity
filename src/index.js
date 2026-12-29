@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { fetchUserEvents } from "./api.js";
 import { getCachedEntry, saveCachedEntry } from "./cache.js";
+import { formatActivityFeed } from "./formatter.js";
 function printHelp() {
   console.log(`
 Usage:
@@ -148,13 +149,17 @@ const cached = options.useCache ? await getCachedEntry(options.username) : null;
         });
       }
     }
-    console.log(
-      `Loaded ${events.length} events for @${options.username} (${
-        fromCache ? "304 Not Modified — served from cache" : "200 OK — fresh from GitHub"
-      })`
-    );
-    console.log("Rate limit:", result.rateLimit);
-  } catch (err) {
+const output = formatActivityFeed({
+      username: options.username,
+      events,
+      fromCache,
+      limit: options.limit,
+      group: options.group,
+      rateLimit: result.rateLimit,
+    });
+
+    console.log(output);  } 
+    catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
   }
