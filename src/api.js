@@ -47,7 +47,7 @@ export async function fetchUserEvents(username, {etag = null}= {}) {
         throw new Error("Request timed out after 10 seconds. Check your internet connection.");
 
     }
-    throw new Error('Network error while contacting GitHub: ${err.message}')
+    throw new Error(`Network error while contacting GitHub: ${err.message}`)
     
   }
   const rateLimit = parseRateLimit(response.headers);
