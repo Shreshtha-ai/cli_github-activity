@@ -35,6 +35,9 @@ export async function fetchUserEvents(username, {etag = null}= {}) {
     if (etag) {
     headers["If-None-Match"] = etag;
   }
+  if (process.env.GITHUB_TOKEN) {
+  headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+}
   let response;
   try {
     response = await fetch(url,{headers,signal:AbortSignal.timeout(10000),})
@@ -78,6 +81,7 @@ export async function fetchUserEvents(username, {etag = null}= {}) {
   if (!response.ok) {
     throw new Error(`GitHub API returned an unexpected error: ${response.status} ${response.statusText}.`);
   }
+
 
   const events = await response.json();
   if (!Array.isArray(events)) {
