@@ -127,24 +127,36 @@ async function main() {
       return;
     }
 
-    //console.log("Parsed CLI options:", options);
-    const result = await fetchUserEvents(options.username);
+const cached = options.useCache ? await getCachedEntry(options.username) : null;
 
-    console.log(`Fetched ${result.events.length} events for @${options.username}`);
-    console.log("ETag:", result.etag);
-    console.log("Rate limit:", result.rateLimit);
+    const result = await fetchUserEvents(options.username, {
+      etag: cached?.etag ?? null,
+    });
 
-    if (result.events.length > 0) {
-      console.log("First raw event preview:", {
-        type: result.events[0].type,
-        repo: result.events[0].repo?.name,
-        created_at: result.events[0].created_at,
-      });
+    let events;
+    let fromCache = false;
+
+    if (result.notModified && cached) {
+      events = cached.events;
+      fromCache = true;
+    } else {
+      events = result.events;
+      if (options.useCache) {
+        await saveCachedEntry(options.username, {
+          etag: result.etag,
+          events,
+        });
+      }
     }
+    console.log(
+      `Loaded ${events.length} events for @${options.username} (${
+        fromCache ? "304 Not Modified — served from cache" : "200 OK — fresh from GitHub"
+      })`
+    );
+    console.log("Rate limit:", result.rateLimit);
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
   }
 }
-
 main();

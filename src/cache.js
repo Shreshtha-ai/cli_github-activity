@@ -42,7 +42,7 @@ async function writeCacheFile(cacheData){
 
 
 
-export async function getCacheEntry(username){
+export async function getCachedEntry(username){
     const cache = await readCacheFile();
    const entry =   cache[normalizeKey(username)];
 
