@@ -30,7 +30,7 @@ export async function fetchUserEvents(username, {etag = null}= {}) {
     const headers = {
         "User-Agent": "github-activity-cli",
         Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+        "X-GitHub-Api-Version": "2026-03-10",
     };
     if (etag) {
     headers["If-None-Match"] = etag;
@@ -68,7 +68,7 @@ export async function fetchUserEvents(username, {etag = null}= {}) {
     throw new Error("Authentication failed. Check your GITHUB_TOKEN environment variable.");
   }
 
-  if (response.status === 403) {
+  if (response.status === 403||response.status ===429) {
     if (rateLimit && rateLimit.remaining === 0) {
       const wait = formatResetWait(rateLimit.resetAt);
       throw new Error(

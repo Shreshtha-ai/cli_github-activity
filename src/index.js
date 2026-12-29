@@ -166,9 +166,26 @@ function parseArgs(argv) {
   if (!options.help && !options.username) {
     throw new Error("Missing required <username> argument.");
   }
+  if (!options.help) {
+    if (!options.username) {
+      throw new Error("Missing required <username> argument. Run with --help for usage.");
+    }
+
+    // Allow "@octocat" as well as "octocat"
+    options.username = options.username.replace(/^@/, "");
+
+    if (!GITHUB_USERNAME_REGEX.test(options.username)) {
+      throw new Error(
+        `Invalid GitHub username "${options.username}". Usernames must be 1–39 alphanumeric characters or single hyphens.`
+      );
+    }
+  }
 
   return options;
 }
+
+const GITHUB_USERNAME_REGEX = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
+
 
 async function main() {
   try {
